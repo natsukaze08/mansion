@@ -1,0 +1,298 @@
+/* カスタムスタイル - モダンデザイン */
+
+/* Google風タブデザイン */
+.input-tab {
+    @apply relative px-6 py-3 text-gray-600 font-medium transition-all duration-200 cursor-pointer;
+    border: none;
+    background: transparent;
+    position: relative;
+}
+
+.input-tab:hover {
+    @apply text-gray-900 bg-gray-50;
+}
+
+.input-tab.active {
+    @apply text-blue-600;
+}
+
+.input-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #1976d2;
+    border-radius: 3px 3px 0 0;
+}
+
+.input-tab i {
+    @apply mr-2;
+}
+
+/* タブコンテナ */
+.tab-container {
+    border-bottom: 1px solid #e0e0e0;
+    background: white;
+}
+
+/* スライダーと入力フィールドの組み合わせ */
+.slider-input-group {
+    @apply flex items-center gap-4;
+}
+
+.slider-container {
+    @apply flex-grow;
+}
+
+.number-input {
+    @apply w-32 px-3 py-2 border border-gray-300 rounded-lg text-right font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+}
+
+/* 物件タイプボタン */
+.property-type-btn, .purchase-method-btn, .interest-type-btn, .price-change-btn, .fee-type-btn {
+    @apply flex flex-col items-center justify-center p-4 rounded-lg border-2 border-gray-300 text-gray-600 hover:border-blue-500 hover:text-blue-600 transition cursor-pointer bg-white;
+}
+
+.property-type-btn.active, .purchase-method-btn.active, .interest-type-btn.active, .price-change-btn.active, .fee-type-btn.active {
+    @apply border-blue-600 text-blue-600 bg-blue-50;
+}
+
+/* 結果タブ */
+.result-tab {
+    @apply relative px-4 py-3 text-gray-600 font-medium transition-all duration-200 cursor-pointer;
+}
+
+.result-tab:hover {
+    @apply text-gray-900 bg-gray-50;
+}
+
+.result-tab.active {
+    @apply text-blue-600 bg-white;
+}
+
+.result-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #1976d2;
+}
+
+/* KPIカード */
+.kpi-card {
+    @apply p-6 rounded-lg text-center transition hover:shadow-lg cursor-pointer;
+}
+
+/* カスタムスライダー */
+input[type="range"] {
+    @apply w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    @apply appearance-none w-5 h-5 bg-blue-600 rounded-full cursor-pointer hover:bg-blue-700 transition;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+input[type="range"]::-moz-range-thumb {
+    @apply w-5 h-5 bg-blue-600 rounded-full cursor-pointer hover:bg-blue-700 transition border-0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    @apply w-full h-2 bg-gray-200 rounded-lg;
+}
+
+input[type="range"]::-moz-range-track {
+    @apply w-full h-2 bg-gray-200 rounded-lg;
+}
+
+/* アクティブ時のスライダー */
+input[type="range"]:focus {
+    @apply outline-none;
+}
+
+input[type="range"]:focus::-webkit-slider-thumb {
+    @apply bg-blue-700;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+
+/* 希望価格入力セクション */
+.target-price-section {
+    @apply bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200;
+}
+
+.comparison-badge {
+    @apply inline-block px-3 py-1 rounded-full text-xs font-semibold;
+}
+
+.comparison-badge.positive {
+    @apply bg-green-100 text-green-800;
+}
+
+.comparison-badge.negative {
+    @apply bg-red-100 text-red-800;
+}
+
+/* テーブルスタイル */
+table tbody tr {
+    @apply border-b hover:bg-gray-50 transition;
+}
+
+table tbody tr:last-child {
+    @apply border-b-0;
+}
+
+table tbody td {
+    @apply p-3;
+}
+
+/* アニメーション */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide-up {
+    animation: slideUp 0.4s ease-out;
+}
+
+/* Material Design風の影 */
+.material-shadow {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.material-shadow-lg {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
+}
+
+/* スクロールバーのカスタマイズ */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+    @apply bg-gray-400 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-500;
+}
+
+/* レスポンシブ調整 */
+@media (max-width: 768px) {
+    .input-tab, .result-tab {
+        @apply text-sm px-3 py-2;
+    }
+    
+    .kpi-card {
+        @apply p-4;
+    }
+    
+    .slider-input-group {
+        @apply flex-col;
+    }
+    
+    .number-input {
+        @apply w-full;
+    }
+}
+
+/* 印刷用スタイル */
+@media print {
+    header, footer, #resetBtn, #exportBtn, button {
+        display: none !important;
+    }
+    
+    .bg-gray-50 {
+        background-color: white !important;
+    }
+    
+    .shadow, .shadow-lg {
+        box-shadow: none !important;
+    }
+}
+
+/* グラフコンテナの最小高さ設定 */
+canvas {
+    max-height: 100% !important;
+}
+
+/* ツールチップスタイル */
+.tooltip {
+    @apply absolute z-50 px-2 py-1 text-xs text-white bg-gray-800 rounded shadow-lg pointer-events-none;
+}
+
+/* ローディングスピナー */
+.spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #3498db;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* カスタムチェックボックス */
+input[type="checkbox"] {
+    @apply w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2;
+}
+
+/* バランスシートのスタイル */
+.bs-positive {
+    @apply text-green-600 font-bold;
+}
+
+.bs-negative {
+    @apply text-red-600 font-bold;
+}
+
+/* Excel出力ボタンのアニメーション */
+#exportBtn:hover i {
+    animation: bounce 0.5s;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+/* 単位表示 */
+.unit-label {
+    @apply text-sm text-gray-500 ml-2;
+}

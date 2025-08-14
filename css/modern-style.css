@@ -1,0 +1,490 @@
+/* モダンなタブデザイン */
+
+/* メインタブコンテナ */
+.modern-tab-container {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+/* タブナビゲーション */
+.modern-tab-nav {
+    display: flex;
+    background: #f8fafc;
+    padding: 4px;
+    gap: 4px;
+    border-bottom: none;
+}
+
+/* 個別タブボタン */
+.modern-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #64748b;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.modern-tab:hover {
+    color: #334155;
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.modern-tab.active {
+    background: white;
+    color: #3b82f6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.modern-tab i {
+    font-size: 18px;
+    opacity: 0.8;
+}
+
+.modern-tab.active i {
+    opacity: 1;
+}
+
+/* タブラベル */
+.modern-tab-label {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .modern-tab-label {
+        display: inline;
+    }
+}
+
+/* Segmented Control風デザイン（Apple風） */
+.segmented-tab-container {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.segmented-tab-nav {
+    display: flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 12px;
+    gap: 2px;
+}
+
+.segmented-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.segmented-tab:hover {
+    color: #475569;
+}
+
+.segmented-tab.active {
+    background: white;
+    color: #1e293b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Pill Style タブ（モダンWeb風） */
+.pill-tab-container {
+    background: transparent;
+}
+
+.pill-tab-nav {
+    display: flex;
+    gap: 12px;
+    padding: 8px;
+    background: white;
+    border-radius: 100px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.pill-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 20px;
+    background: transparent;
+    border: none;
+    border-radius: 100px;
+    color: #64748b;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.pill-tab:hover {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.pill-tab.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.pill-tab i {
+    font-size: 16px;
+}
+
+/* Floating Tab デザイン */
+.floating-tab-container {
+    position: relative;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    overflow: visible;
+}
+
+.floating-tab-nav {
+    display: flex;
+    position: relative;
+    padding: 0;
+    background: transparent;
+    margin-top: -25px;
+    justify-content: center;
+    gap: 8px;
+}
+
+.floating-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.floating-tab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #cbd5e1;
+}
+
+.floating-tab.active {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    border-color: #3b82f6;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+}
+
+/* コンテンツエリア共通 */
+.tab-content-area {
+    padding: 24px;
+    animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* カード型タブ（Notion風） */
+.card-tab-container {
+    background: transparent;
+}
+
+.card-tab-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    min-height: 100px;
+}
+
+.card-tab i {
+    font-size: 24px;
+    margin-bottom: 4px;
+}
+
+.card-tab:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.card-tab.active {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-color: #fbbf24;
+    color: #92400e;
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(251, 191, 36, 0.2);
+}
+
+/* アイコンの色設定 */
+.modern-tab.active i.fa-home { color: #3b82f6; }
+.modern-tab.active i.fa-yen-sign { color: #10b981; }
+.modern-tab.active i.fa-calculator { color: #f59e0b; }
+.modern-tab.active i.fa-chart-line { color: #8b5cf6; }
+
+/* スライダーと数値入力の改善デザイン */
+.input-group {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.input-group-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.input-group-title {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.input-group-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #3b82f6;
+}
+
+.slider-wrapper {
+    position: relative;
+    margin-bottom: 8px;
+}
+
+.modern-slider {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.modern-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border: 3px solid #3b82f6;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    transition: all 0.2s ease;
+}
+
+.modern-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 12px rgba(59, 130, 246, 0.4);
+}
+
+.modern-number-input {
+    display: inline-block;
+    padding: 8px 12px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #1e293b;
+    text-align: right;
+    transition: all 0.2s ease;
+    font-size: 16px;
+    min-width: 120px;
+}
+
+.modern-number-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.input-unit {
+    display: inline-block;
+    margin-left: 8px;
+    color: #64748b;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* ボタンスタイルの改善 */
+.modern-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+}
+
+.modern-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+}
+
+.modern-btn:active {
+    transform: translateY(0);
+}
+
+/* セレクトボックスの改善 */
+.modern-select {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    color: #1e293b;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.modern-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* カード型ボタン（物件タイプ等） */
+.selection-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.selection-card:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.selection-card.active {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #3b82f6;
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+}
+
+.selection-card i {
+    font-size: 32px;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.selection-card.active i {
+    color: #3b82f6;
+}
+
+.selection-card-title {
+    font-weight: 600;
+    color: #334155;
+    font-size: 14px;
+}
+
+.selection-card-subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.selection-card.active .selection-card-title {
+    color: #1e293b;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+    .modern-tab-nav,
+    .segmented-tab-nav,
+    .pill-tab-nav {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    
+    .modern-tab-nav::-webkit-scrollbar,
+    .segmented-tab-nav::-webkit-scrollbar,
+    .pill-tab-nav::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .card-tab-nav {
+        grid-template-columns: 1fr 1fr;
+    }
+}

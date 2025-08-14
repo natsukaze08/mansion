@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マンション購入シミュレーター | 初期費用・ランニング費用・売却益を完全計算</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/modern-style.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <!-- モダンヘッダー -->
+    <header class="bg-white/95 backdrop-blur-lg shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-building text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">マンション購入シミュレーター</h1>
+                        <p class="text-xs text-gray-500">Smart Property Investment Calculator</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button class="px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition flex items-center gap-2 text-sm font-medium">
+                        <i class="fas fa-file-excel"></i>
+                        <span class="hidden sm:inline">Excel出力</span>
+                    </button>
+                    <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center gap-2 text-sm font-medium">
+                        <i class="fas fa-redo"></i>
+                        <span class="hidden sm:inline">リセット</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- タブセクション（Segmented Control風） -->
+        <div class="segmented-tab-container mb-8">
+            <div class="segmented-tab-nav">
+                <button class="segmented-tab active" data-tab="property">
+                    <i class="fas fa-home"></i>
+                    <span class="modern-tab-label">物件情報</span>
+                </button>
+                <button class="segmented-tab" data-tab="purchase">
+                    <i class="fas fa-yen-sign"></i>
+                    <span class="modern-tab-label">購入方法</span>
+                </button>
+                <button class="segmented-tab" data-tab="running">
+                    <i class="fas fa-calculator"></i>
+                    <span class="modern-tab-label">ランニング</span>
+                </button>
+                <button class="segmented-tab" data-tab="sell">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="modern-tab-label">売却計画</span>
+                </button>
+            </div>
+
+            <!-- タブコンテンツ -->
+            <div class="tab-content-area">
+                <!-- 物件情報タブ -->
+                <div id="propertyTab" class="input-tab-content">
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">物件情報を入力</h3>
+                        <p class="text-gray-500">購入を検討している物件の基本情報を設定してください</p>
+                    </div>
+                    
+                    <!-- 物件タイプ選択（カード型） -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-semibold text-gray-700 mb-4">物件タイプを選択</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="selection-card active" data-type="new">
+                                <i class="fas fa-certificate"></i>
+                                <div class="selection-card-title">新築マンション</div>
+                                <div class="selection-card-subtitle">新築プレミアム適用</div>
+                            </div>
+                            <div class="selection-card" data-type="used">
+                                <i class="fas fa-building"></i>
+                                <div class="selection-card-title">中古マンション</div>
+                                <div class="selection-card-subtitle">仲介手数料が必要</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 物件価格（改善版） -->
+                    <div class="input-group">
+                        <div class="input-group-label">
+                            <span class="input-group-title">物件価格（税込）</span>
+                            <span class="input-group-value" id="propertyPriceDisplay">3,500万円</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" class="modern-slider" id="propertyPriceSlider" 
+                                   min="1000" max="20000" step="100" value="3500">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                <span>1千万</span>
+                                <span>5千万</span>
+                                <span>1億</span>
+                                <span>2億</span>
+                            </div>
+                            <div class="flex items-center ml-4">
+                                <input type="number" class="modern-number-input" id="propertyPriceInput" 
+                                       min="1000" max="20000" step="100" value="3500">
+                                <span class="input-unit">万円</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 専有面積（改善版） -->
+                    <div class="input-group">
+                        <div class="input-group-label">
+                            <span class="input-group-title">専有面積</span>
+                            <span class="input-group-value" id="propertyAreaDisplay">70.0㎡</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" class="modern-slider" id="propertyAreaSlider" 
+                                   min="20" max="200" step="0.1" value="70">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                <span>20㎡</span>
+                                <span>60㎡</span>
+                                <span>100㎡</span>
+                                <span>200㎡</span>
+                            </div>
+                            <div class="flex items-center ml-4">
+                                <input type="number" class="modern-number-input" id="propertyAreaInput" 
+                                       min="20" max="200" step="0.1" value="70.0">
+                                <span class="input-unit">㎡</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- エリア選択（改善版） -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">エリア</label>
+                            <select class="modern-select">
+                                <option value="tokyo">東京23区</option>
+                                <option value="kanagawa">神奈川県</option>
+                                <option value="saitama">埼玉県</option>
+                                <option value="chiba">千葉県</option>
+                                <option value="osaka">大阪府</option>
+                                <option value="other">その他</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">最寄り駅まで</label>
+                            <select class="modern-select">
+                                <option value="5">徒歩5分以内</option>
+                                <option value="10" selected>徒歩10分以内</option>
+                                <option value="15">徒歩15分以内</option>
+                                <option value="20">徒歩20分以内</option>
+                                <option value="bus">バス利用</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 他のタブコンテンツは非表示 -->
+                <div id="purchaseTab" class="input-tab-content hidden">
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">購入方法・資金計画</h3>
+                        <p class="text-gray-500">購入方法と住宅ローンの条件を設定してください</p>
+                    </div>
+                    <!-- 購入方法コンテンツ -->
+                </div>
+
+                <div id="runningTab" class="input-tab-content hidden">
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">ランニング費用</h3>
+                        <p class="text-gray-500">毎月の維持管理費用を設定してください</p>
+                    </div>
+                    <!-- ランニング費用コンテンツ -->
+                </div>
+
+                <div id="sellTab" class="input-tab-content hidden">
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">売却シミュレーション</h3>
+                        <p class="text-gray-500">将来の売却計画を設定してください</p>
+                    </div>
+                    <!-- 売却計画コンテンツ -->
+                </div>
+            </div>
+        </div>
+
+        <!-- シミュレーション実行ボタン（改善版） -->
+        <div class="text-center mb-8">
+            <button class="modern-btn">
+                <i class="fas fa-calculator"></i>
+                シミュレーション実行
+            </button>
+        </div>
+
+        <!-- 代替タブデザイン例 -->
+        <div class="mb-8 p-6 bg-white rounded-2xl shadow-sm">
+            <h4 class="text-lg font-bold text-gray-900 mb-4">その他のタブデザイン例</h4>
+            
+            <!-- Pill Style -->
+            <div class="mb-6">
+                <p class="text-sm text-gray-500 mb-3">Pill Style（カプセル型）</p>
+                <div class="pill-tab-nav">
+                    <button class="pill-tab active">
+                        <i class="fas fa-home"></i>
+                        <span>物件情報</span>
+                    </button>
+                    <button class="pill-tab">
+                        <i class="fas fa-yen-sign"></i>
+                        <span>購入方法</span>
+                    </button>
+                    <button class="pill-tab">
+                        <i class="fas fa-calculator"></i>
+                        <span>ランニング</span>
+                    </button>
+                    <button class="pill-tab">
+                        <i class="fas fa-chart-line"></i>
+                        <span>売却計画</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Tab -->
+            <div class="mb-6">
+                <p class="text-sm text-gray-500 mb-3">Card Style（カード型）</p>
+                <div class="card-tab-nav">
+                    <button class="card-tab active">
+                        <i class="fas fa-home"></i>
+                        <span>物件情報</span>
+                    </button>
+                    <button class="card-tab">
+                        <i class="fas fa-yen-sign"></i>
+                        <span>購入方法</span>
+                    </button>
+                    <button class="card-tab">
+                        <i class="fas fa-calculator"></i>
+                        <span>ランニング</span>
+                    </button>
+                    <button class="card-tab">
+                        <i class="fas fa-chart-line"></i>
+                        <span>売却計画</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // タブ切り替えのサンプル実装
+        document.querySelectorAll('.segmented-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // アクティブクラスの切り替え
+                document.querySelectorAll('.segmented-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // コンテンツの表示切り替え
+                const tabName = this.dataset.tab;
+                document.querySelectorAll('.input-tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(`${tabName}Tab`)?.classList.remove('hidden');
+            });
+        });
+
+        // スライダーと数値入力の同期
+        const syncInputs = (sliderId, inputId, displayId, format) => {
+            const slider = document.getElementById(sliderId);
+            const input = document.getElementById(inputId);
+            const display = document.getElementById(displayId);
+            
+            if (slider && input) {
+                slider.addEventListener('input', (e) => {
+                    input.value = e.target.value;
+                    if (display) display.textContent = format(e.target.value);
+                });
+                
+                input.addEventListener('input', (e) => {
+                    slider.value = e.target.value;
+                    if (display) display.textContent = format(e.target.value);
+                });
+            }
+        };
+
+        // 初期化
+        syncInputs('propertyPriceSlider', 'propertyPriceInput', 'propertyPriceDisplay', 
+                   (val) => `${Number(val).toLocaleString()}万円`);
+        syncInputs('propertyAreaSlider', 'propertyAreaInput', 'propertyAreaDisplay', 
+                   (val) => `${Number(val).toFixed(1)}㎡`);
+
+        // 選択カードのクリックイベント
+        document.querySelectorAll('.selection-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const parent = this.parentElement;
+                parent.querySelectorAll('.selection-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

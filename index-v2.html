@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マンション購入シミュレーター | 初期費用・ランニング費用・売却益を完全計算</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modern-style.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- ヘッダー -->
+    <header class="bg-white/95 backdrop-blur-lg shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-building text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">マンション購入シミュレーター</h1>
+                        <p class="text-xs text-gray-500 hidden sm:block">Smart Property Investment Calculator</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="exportBtn" class="px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition flex items-center gap-2 text-sm font-medium">
+                        <i class="fas fa-file-excel"></i>
+                        <span class="hidden sm:inline">Excel出力</span>
+                    </button>
+                    <button id="resetBtn" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center gap-2 text-sm font-medium">
+                        <i class="fas fa-redo"></i>
+                        <span class="hidden sm:inline">リセット</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 入力タブセクション（Segmented Control風） -->
+        <div class="segmented-tab-container mb-8">
+            <div class="segmented-tab-nav">
+                <button class="segmented-tab active" data-tab="property">
+                    <i class="fas fa-home"></i>
+                    <span class="modern-tab-label">物件情報</span>
+                </button>
+                <button class="segmented-tab" data-tab="purchase">
+                    <i class="fas fa-yen-sign"></i>
+                    <span class="modern-tab-label">購入方法</span>
+                </button>
+                <button class="segmented-tab" data-tab="running">
+                    <i class="fas fa-calculator"></i>
+                    <span class="modern-tab-label">ランニング</span>
+                </button>
+                <button class="segmented-tab" data-tab="sell">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="modern-tab-label">売却計画</span>
+                </button>
+            </div>
+
+            <!-- タブコンテンツ -->
+            <div class="tab-content-area">
+                <!-- 物件情報タブ -->
+                <div id="propertyTab" class="input-tab-content">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">物件情報を入力</h3>
+                        <p class="text-gray-500">購入を検討している物件の基本情報を設定してください</p>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <!-- 物件タイプ選択（カード型） -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">物件タイプを選択</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="selection-card property-type-btn active" data-type="new">
+                                    <i class="fas fa-certificate"></i>
+                                    <div class="selection-card-title">新築マンション</div>
+                                    <div class="selection-card-subtitle">新築プレミアム適用</div>
+                                </div>
+                                <div class="selection-card property-type-btn" data-type="used">
+                                    <i class="fas fa-building"></i>
+                                    <div class="selection-card-title">中古マンション</div>
+                                    <div class="selection-card-subtitle">仲介手数料が必要</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 物件価格（改善版） -->
+                        <div class="input-group">
+                            <div class="input-group-label">
+                                <span class="input-group-title">物件価格（税込）</span>
+                                <span class="input-group-value" id="propertyPriceDisplay">3,500万円</span>
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" class="modern-slider" id="propertyPriceSlider" 
+                                       min="1000" max="50000" step="10" value="3500">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                    <span>1千万</span>
+                                    <span>1億</span>
+                                    <span>2億</span>
+                                    <span>3億</span>
+                                    <span>4億</span>
+                                    <span>5億</span>
+                                </div>
+                                <div class="flex items-center ml-4">
+                                    <input type="number" class="modern-number-input" id="propertyPriceInput" 
+                                           min="1000" max="20000" step="100" value="3500">
+                                    <span class="input-unit">万円</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 専有面積（小数点対応） -->
+                        <div class="input-group">
+                            <div class="input-group-label">
+                                <span class="input-group-title">専有面積</span>
+                                <span class="input-group-value" id="propertyAreaDisplay">70.0㎡</span>
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" class="modern-slider" id="propertyAreaSlider" 
+                                       min="20" max="150" step="0.1" value="70">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                    <span>20㎡</span>
+                                    <span>50㎡</span>
+                                    <span>80㎡</span>
+                                    <span>110㎡</span>
+                                    <span>150㎡</span>
+                                </div>
+                                <div class="flex items-center ml-4">
+                                    <input type="number" class="modern-number-input" id="propertyAreaInput" 
+                                           min="20" max="150" step="0.1" value="70.0">
+                                    <span class="input-unit">㎡</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 築年数（中古の場合のみ表示） -->
+                        <div id="buildingAgeSection" class="hidden">
+                            <div class="input-group">
+                                <div class="input-group-label">
+                                    <span class="input-group-title">築年数</span>
+                                    <span class="input-group-value" id="buildingAgeDisplay">10年</span>
+                                </div>
+                                <div class="slider-wrapper">
+                                    <input type="range" class="modern-slider" id="buildingAgeSlider" 
+                                           min="0" max="50" step="1" value="10">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                        <span>新築</span>
+                                        <span>10年</span>
+                                        <span>20年</span>
+                                        <span>30年</span>
+                                        <span>50年</span>
+                                    </div>
+                                    <div class="flex items-center ml-4">
+                                        <input type="number" class="modern-number-input" id="buildingAgeInput" 
+                                               min="0" max="50" step="1" value="10">
+                                        <span class="input-unit">年</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- エリア選択 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">エリア</label>
+                                <select id="propertyAreaSelect" class="modern-select">
+                                    <option value="tokyo">東京23区</option>
+                                    <option value="kanagawa">神奈川県</option>
+                                    <option value="saitama">埼玉県</option>
+                                    <option value="chiba">千葉県</option>
+                                    <option value="osaka">大阪府</option>
+                                    <option value="other">その他</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">最寄り駅まで</label>
+                                <select id="stationDistance" class="modern-select">
+                                    <option value="5">徒歩5分以内</option>
+                                    <option value="10" selected>徒歩10分以内</option>
+                                    <option value="15">徒歩15分以内</option>
+                                    <option value="20">徒歩20分以内</option>
+                                    <option value="bus">バス利用</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 購入方法タブ -->
+                <div id="purchaseTab" class="input-tab-content hidden">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">購入方法・資金計画</h3>
+                        <p class="text-gray-500">購入方法と住宅ローンの条件を設定してください</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- 購入方法選択 -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">購入方法</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="selection-card purchase-method-btn" data-method="cash">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <div class="selection-card-title">現金一括</div>
+                                    <div class="selection-card-subtitle">ローン金利なし</div>
+                                </div>
+                                <div class="selection-card purchase-method-btn active" data-method="loan">
+                                    <i class="fas fa-university"></i>
+                                    <div class="selection-card-title">住宅ローン</div>
+                                    <div class="selection-card-subtitle">分割払い</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ローン詳細（ローン選択時のみ表示） -->
+                        <div id="loanDetails" class="space-y-6">
+                            <!-- 頭金 -->
+                            <div class="input-group">
+                                <div class="input-group-label">
+                                    <span class="input-group-title">頭金</span>
+                                    <span class="input-group-value">
+                                        <span id="downPaymentDisplay">700万円</span>
+                                        <span class="text-sm text-gray-500">（<span id="downPaymentRatio">20%</span>）</span>
+                                    </span>
+                                </div>
+                                <div class="slider-wrapper">
+                                    <input type="range" class="modern-slider" id="downPaymentSlider" 
+                                           min="0" max="10000" step="100" value="700">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                        <span>0%</span>
+                                        <span>10%</span>
+                                        <span>20%</span>
+                                        <span>30%</span>
+                                        <span>50%</span>
+                                    </div>
+                                    <div class="flex items-center ml-4">
+                                        <input type="number" class="modern-number-input" id="downPaymentInput" 
+                                               min="0" max="10000" step="100" value="700">
+                                        <span class="input-unit">万円</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 借入額（自動計算） -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="text-sm text-gray-600 mb-1">借入額</div>
+                                <div class="text-3xl font-bold text-gray-800">
+                                    <span id="loanAmount">2,800</span>
+                                    <span class="text-lg text-gray-600">万円</span>
+                                </div>
+                            </div>
+
+                            <!-- ローン事務手数料タイプ -->
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-3">ローン事務手数料タイプ</label>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="selection-card fee-type-btn active" data-type="percentage">
+                                        <i class="fas fa-percentage"></i>
+                                        <div class="selection-card-title">定率型</div>
+                                        <div class="selection-card-subtitle">借入額の2.2%</div>
+                                    </div>
+                                    <div class="selection-card fee-type-btn" data-type="fixed">
+                                        <i class="fas fa-coins"></i>
+                                        <div class="selection-card-title">定額型</div>
+                                        <div class="selection-card-subtitle">33万円〜</div>
+                                    </div>
+                                </div>
+                                <div id="feeDetails" class="mt-3 p-3 bg-blue-50 rounded-lg">
+                                    <div id="percentageFeeDetails">
+                                        <label class="text-sm text-gray-600">手数料率</label>
+                                        <select id="feePercentage" class="ml-2 px-2 py-1 border border-gray-300 rounded">
+                                            <option value="2.2" selected>2.2%</option>
+                                            <option value="1.1">1.1%</option>
+                                            <option value="0.99">0.99%</option>
+                                        </select>
+                                    </div>
+                                    <div id="fixedFeeDetails" class="hidden">
+                                        <label class="text-sm text-gray-600">定額手数料</label>
+                                        <select id="fixedFeeAmount" class="ml-2 px-2 py-1 border border-gray-300 rounded">
+                                            <option value="330000" selected>33万円</option>
+                                            <option value="550000">55万円</option>
+                                            <option value="1100000">110万円</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 金利タイプ -->
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-3">金利タイプ</label>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="selection-card interest-type-btn active" data-type="variable">
+                                        <i class="fas fa-chart-line"></i>
+                                        <div class="selection-card-title">変動金利</div>
+                                        <div class="selection-card-subtitle">0.3〜0.7%</div>
+                                    </div>
+                                    <div class="selection-card interest-type-btn" data-type="fixed">
+                                        <i class="fas fa-lock"></i>
+                                        <div class="selection-card-title">固定金利</div>
+                                        <div class="selection-card-subtitle">1.0〜1.8%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 金利 -->
+                            <div class="input-group">
+                                <div class="input-group-label">
+                                    <span class="input-group-title">年利率</span>
+                                    <span class="input-group-value" id="interestRateDisplay">0.5%</span>
+                                </div>
+                                <div class="slider-wrapper">
+                                    <input type="range" class="modern-slider" id="interestRateSlider" 
+                                           min="0.1" max="3.0" step="0.01" value="0.5">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                        <span>0.1%</span>
+                                        <span>1.0%</span>
+                                        <span>2.0%</span>
+                                        <span>3.0%</span>
+                                    </div>
+                                    <div class="flex items-center ml-4">
+                                        <input type="number" class="modern-number-input" id="interestRateInput" 
+                                               min="0.1" max="3.0" step="0.01" value="0.5">
+                                        <span class="input-unit">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 返済期間 -->
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">返済期間</label>
+                                <select id="loanTerm" class="modern-select">
+                                    <option value="10">10年</option>
+                                    <option value="15">15年</option>
+                                    <option value="20">20年</option>
+                                    <option value="25">25年</option>
+                                    <option value="30">30年</option>
+                                    <option value="35" selected>35年</option>
+                                </select>
+                            </div>
+
+                            <!-- 月額返済額（自動計算） -->
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <div class="text-sm text-gray-600 mb-1">予想月額返済額</div>
+                                <div class="text-3xl font-bold text-blue-600" id="monthlyPaymentPreview">81,000円</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ランニング費用タブ -->
+                <div id="runningTab" class="input-tab-content hidden">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">ランニング費用の設定</h3>
+                        <p class="text-gray-500">毎月の維持管理費用を設定してください</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- 管理費（10円単位） -->
+                        <div class="input-group">
+                            <div class="input-group-label">
+                                <span class="input-group-title">管理費（月額）</span>
+                                <span class="input-group-value">
+                                    <span id="managementFeeDisplay">15,000円</span>
+                                    <span class="text-sm text-gray-500">（<span id="managementFeePerSqm">214円</span>/㎡）</span>
+                                </span>
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" class="modern-slider" id="managementFeeSlider" 
+                                       min="5000" max="50000" step="10" value="15000">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                    <span>5千円</span>
+                                    <span>2万円</span>
+                                    <span>3万円</span>
+                                    <span>5万円</span>
+                                </div>
+                                <div class="flex items-center ml-4">
+                                    <input type="number" class="modern-number-input" id="managementFeeInput" 
+                                           min="5000" max="50000" step="10" value="15000">
+                                    <span class="input-unit">円</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 修繕積立金（10円単位） -->
+                        <div class="input-group">
+                            <div class="input-group-label">
+                                <span class="input-group-title">修繕積立金（月額）</span>
+                                <span class="input-group-value">
+                                    <span id="repairReserveDisplay">12,000円</span>
+                                    <span class="text-sm text-gray-500">（<span id="repairReservePerSqm">171円</span>/㎡）</span>
+                                </span>
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" class="modern-slider" id="repairReserveSlider" 
+                                       min="5000" max="40000" step="10" value="12000">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                    <span>5千円</span>
+                                    <span>1.5万円</span>
+                                    <span>2.5万円</span>
+                                    <span>4万円</span>
+                                </div>
+                                <div class="flex items-center ml-4">
+                                    <input type="number" class="modern-number-input" id="repairReserveInput" 
+                                           min="5000" max="40000" step="10" value="12000">
+                                    <span class="input-unit">円</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 固定資産税 -->
+                        <div class="input-group">
+                            <div class="input-group-label">
+                                <span class="input-group-title">固定資産税・都市計画税（年額）</span>
+                                <span class="input-group-value" id="propertyTaxDisplay">12万円</span>
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" class="modern-slider" id="propertyTaxSlider" 
+                                       min="50000" max="500000" step="10000" value="120000">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                    <span>5万円</span>
+                                    <span>15万円</span>
+                                    <span>30万円</span>
+                                    <span>50万円</span>
+                                </div>
+                                <div class="flex items-center ml-4">
+                                    <input type="number" class="modern-number-input" id="propertyTaxInput" 
+                                           min="50000" max="500000" step="10000" value="120000">
+                                    <span class="input-unit">円</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 駐車場代 -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">駐車場代（月額）</label>
+                            <select id="parkingFee" class="modern-select">
+                                <option value="0" selected>なし</option>
+                                <option value="5000">5,000円</option>
+                                <option value="10000">10,000円</option>
+                                <option value="15000">15,000円</option>
+                                <option value="20000">20,000円</option>
+                                <option value="30000">30,000円</option>
+                                <option value="40000">40,000円</option>
+                            </select>
+                        </div>
+
+                        <!-- 修繕積立金の増額設定 -->
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <label class="flex items-center">
+                                <input type="checkbox" id="enableRepairIncrease" class="mr-2" checked>
+                                <span class="text-sm font-medium text-gray-700">修繕積立金の段階的増額を考慮</span>
+                            </label>
+                            <div id="repairIncreaseSettings" class="mt-3">
+                                <label class="block text-sm text-gray-600 mb-1">5年ごとの増額率</label>
+                                <select id="repairIncreaseRate" class="px-3 py-1 border border-gray-300 rounded">
+                                    <option value="5">5%</option>
+                                    <option value="10" selected>10%</option>
+                                    <option value="15">15%</option>
+                                    <option value="20">20%</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 月額費用サマリー -->
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="text-sm text-gray-600 mb-2">月額ランニング費用（初年度）</div>
+                            <div class="text-3xl font-bold text-blue-600" id="monthlyRunningCostPreview">30,000円</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 売却計画タブ -->
+                <div id="sellTab" class="input-tab-content hidden">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">売却シミュレーション設定</h3>
+                        <p class="text-gray-500">将来の売却計画を設定してください</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- 売却予定時期 -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">売却予定時期</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs text-gray-600">年</label>
+                                    <select id="sellYears" class="modern-select">
+                                        <option value="0">0年</option>
+                                        <option value="1">1年</option>
+                                        <option value="2">2年</option>
+                                        <option value="3">3年</option>
+                                        <option value="5">5年</option>
+                                        <option value="7">7年</option>
+                                        <option value="10" selected>10年</option>
+                                        <option value="15">15年</option>
+                                        <option value="20">20年</option>
+                                        <option value="25">25年</option>
+                                        <option value="30">30年</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-600">ヶ月</label>
+                                    <select id="sellMonths" class="modern-select">
+                                        <option value="0" selected>0ヶ月</option>
+                                        <option value="1">1ヶ月</option>
+                                        <option value="2">2ヶ月</option>
+                                        <option value="3">3ヶ月</option>
+                                        <option value="4">4ヶ月</option>
+                                        <option value="5">5ヶ月</option>
+                                        <option value="6">6ヶ月</option>
+                                        <option value="7">7ヶ月</option>
+                                        <option value="8">8ヶ月</option>
+                                        <option value="9">9ヶ月</option>
+                                        <option value="10">10ヶ月</option>
+                                        <option value="11">11ヶ月</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 売却希望価格 -->
+                        <div class="target-price-section">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                <i class="fas fa-star text-yellow-500 mr-1"></i>
+                                売却希望価格（オプション）
+                            </label>
+                            <div class="input-group bg-white">
+                                <div class="flex items-center mb-3">
+                                    <input type="checkbox" id="enableTargetPrice" class="mr-2">
+                                    <label for="enableTargetPrice" class="text-sm text-gray-600">希望価格を設定する</label>
+                                </div>
+                                <div class="slider-wrapper">
+                                    <input type="range" class="modern-slider" id="targetPriceSlider" 
+                                           min="1000" max="20000" step="100" value="3500" disabled>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                        <span>1千万</span>
+                                        <span>5千万</span>
+                                        <span>1億</span>
+                                        <span>2億</span>
+                                    </div>
+                                    <div class="flex items-center ml-4">
+                                        <input type="number" class="modern-number-input" id="targetPriceInput" 
+                                               min="1000" max="20000" step="100" value="3500" disabled>
+                                        <span class="input-unit">万円</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="priceComparisonDisplay" class="mt-3 p-3 bg-white rounded hidden">
+                                <div class="text-sm">
+                                    <span class="text-gray-600">想定価格との差額: </span>
+                                    <span id="priceDifference" class="font-bold"></span>
+                                    <span id="priceDifferenceRate" class="comparison-badge ml-2"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 価格変動率 -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">想定価格変動率（年率）</label>
+                            <div class="grid grid-cols-3 gap-2 mb-3">
+                                <button type="button" class="price-change-btn" data-rate="1">
+                                    <span class="text-xs">上昇</span>
+                                    <span class="font-bold text-green-600">+1%</span>
+                                </button>
+                                <button type="button" class="price-change-btn" data-rate="0">
+                                    <span class="text-xs">横ばい</span>
+                                    <span class="font-bold">±0%</span>
+                                </button>
+                                <button type="button" class="price-change-btn active" data-rate="-2">
+                                    <span class="text-xs">下落</span>
+                                    <span class="font-bold text-red-600">-2%</span>
+                                </button>
+                            </div>
+                            <div class="input-group">
+                                <div class="slider-wrapper">
+                                    <input type="range" class="modern-slider" id="priceChangeRateSlider" 
+                                           min="-5" max="3" step="0.1" value="-2">
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                        <span>-5%</span>
+                                        <span>-2%</span>
+                                        <span>0%</span>
+                                        <span>+3%</span>
+                                    </div>
+                                    <div class="flex items-center ml-4">
+                                        <input type="number" class="modern-number-input" id="priceChangeRateInput" 
+                                               min="-5" max="3" step="0.1" value="-2">
+                                        <span class="input-unit">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-2 p-3 bg-gray-50 rounded">
+                                <div class="text-sm text-gray-600">
+                                    <span>10年後の想定価格: </span>
+                                    <span id="estimatedPrice" class="font-bold text-lg">2,800万円</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 売却諸費用率 -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">売却諸費用率</label>
+                            <select id="sellCostRate" class="modern-select">
+                                <option value="3">3%（仲介手数料のみ）</option>
+                                <option value="4" selected>4%（標準）</option>
+                                <option value="5">5%（リフォーム費用含む）</option>
+                                <option value="6">6%（大規模修繕含む）</option>
+                            </select>
+                        </div>
+
+                        <!-- 賃貸との比較 -->
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <label class="flex items-center mb-3">
+                                <input type="checkbox" id="enableRentComparison" class="mr-2" checked>
+                                <span class="text-sm font-medium text-gray-700">同等物件の賃貸と比較</span>
+                            </label>
+                            <div id="rentComparisonSettings">
+                                <div class="input-group bg-white">
+                                    <div class="input-group-label">
+                                        <span class="input-group-title">想定家賃（月額）</span>
+                                        <span class="input-group-value" id="assumedRentDisplay">15万円</span>
+                                    </div>
+                                    <div class="slider-wrapper">
+                                        <input type="range" class="modern-slider" id="assumedRentSlider" 
+                                               min="50000" max="500000" step="5000" value="150000">
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex justify-between text-xs text-gray-400 w-full px-1">
+                                            <span>5万円</span>
+                                            <span>15万円</span>
+                                            <span>30万円</span>
+                                            <span>50万円</span>
+                                        </div>
+                                        <div class="flex items-center ml-4">
+                                            <input type="number" class="modern-number-input" id="assumedRentInput" 
+                                                   min="50000" max="500000" step="5000" value="150000">
+                                            <span class="input-unit">円</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- シミュレーション実行ボタン -->
+        <div class="text-center mb-8">
+            <button id="calculateBtn" class="modern-btn">
+                <i class="fas fa-calculator"></i>
+                シミュレーション実行
+            </button>
+        </div>
+
+        <!-- 結果表示セクション -->
+        <div id="resultsSection" class="hidden mt-8">
+            <!-- 結果タブ -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <!-- タブヘッダー -->
+                <div class="border-b border-gray-200">
+                    <nav class="flex -mb-px overflow-x-auto">
+                        <button class="result-tab active px-6 py-4 text-sm font-medium border-b-2 border-blue-500 text-blue-600 whitespace-nowrap" data-tab="summary">
+                            <i class="fas fa-chart-pie mr-2"></i>総合サマリー
+                        </button>
+                        <button class="result-tab px-6 py-4 text-sm font-medium text-gray-600 hover:text-gray-800 whitespace-nowrap" data-tab="initial">
+                            <i class="fas fa-file-invoice-dollar mr-2"></i>初期費用
+                        </button>
+                        <button class="result-tab px-6 py-4 text-sm font-medium text-gray-600 hover:text-gray-800 whitespace-nowrap" data-tab="running">
+                            <i class="fas fa-calendar-alt mr-2"></i>ランニング
+                        </button>
+                        <button class="result-tab px-6 py-4 text-sm font-medium text-gray-600 hover:text-gray-800 whitespace-nowrap" data-tab="loan">
+                            <i class="fas fa-university mr-2"></i>ローン
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- タブコンテンツ -->
+                <div class="p-6">
+                    <!-- 総合サマリータブ -->
+                    <div id="summaryTab" class="result-tab-content">
+                        <h3 class="text-2xl font-bold mb-6">購入シミュレーション総合サマリー</h3>
+                        
+                        <!-- KPIカード -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl">
+                                <div class="text-blue-600 text-3xl mb-2">
+                                    <i class="fas fa-home"></i>
+                                </div>
+                                <div class="text-sm text-gray-600">物件価格</div>
+                                <div class="text-2xl font-bold text-gray-800" id="kpiPropertyPrice">-</div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl">
+                                <div class="text-green-600 text-3xl mb-2">
+                                    <i class="fas fa-coins"></i>
+                                </div>
+                                <div class="text-sm text-gray-600">初期費用総額</div>
+                                <div class="text-2xl font-bold text-gray-800" id="kpiInitialCost">-</div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl">
+                                <div class="text-yellow-600 text-3xl mb-2">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div class="text-sm text-gray-600">月額支払総額</div>
+                                <div class="text-2xl font-bold text-gray-800" id="kpiMonthlyTotal">-</div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl">
+                                <div class="text-purple-600 text-3xl mb-2">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="text-sm text-gray-600">投資収益率</div>
+                                <div class="text-2xl font-bold text-gray-800" id="kpiROI">-</div>
+                            </div>
+                        </div>
+
+                        <!-- 費用推移グラフ -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">年間支払額の推移</h4>
+                                <div style="height: 300px;">
+                                    <canvas id="annualPaymentChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">累積支払額 vs 資産価値</h4>
+                                <div style="height: 300px;">
+                                    <canvas id="assetValueChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 賃貸vs購入比較グラフ -->
+                        <div class="mt-6">
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">賃貸 vs 購入 累積コスト比較</h4>
+                                <div style="height: 300px;">
+                                    <canvas id="rentVsBuyChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 初期費用タブ -->
+                    <div id="initialTab" class="result-tab-content hidden">
+                        <h3 class="text-2xl font-bold mb-6">初期費用内訳</h3>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- 費用明細テーブル -->
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b">
+                                            <th class="text-left py-2">費用項目</th>
+                                            <th class="text-right py-2">金額</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="initialCostTable">
+                                        <!-- JavaScriptで動的に生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- 円グラフ -->
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">初期費用の構成</h4>
+                                <div style="height: 300px;">
+                                    <canvas id="initialCostPieChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ランニング費用タブ -->
+                    <div id="runningTab" class="result-tab-content hidden">
+                        <h3 class="text-2xl font-bold mb-6">ランニング費用詳細</h3>
+                        
+                        <!-- 月額・年額サマリー -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-blue-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">月額費用内訳（初年度）</h4>
+                                <table class="w-full text-sm">
+                                    <tbody id="monthlyRunningCostTable">
+                                        <!-- JavaScriptで動的に生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="bg-green-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">年間費用推移</h4>
+                                <div style="height: 300px;">
+                                    <canvas id="runningCostChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ローン詳細タブ -->
+                    <div id="loanTab" class="result-tab-content hidden">
+                        <h3 class="text-2xl font-bold mb-6">住宅ローン返済詳細</h3>
+                        
+                        <!-- ローンサマリー -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <div class="text-sm text-gray-600">借入額</div>
+                                <div class="text-xl font-bold" id="loanSummaryAmount">-</div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <div class="text-sm text-gray-600">月額返済</div>
+                                <div class="text-xl font-bold" id="loanSummaryMonthly">-</div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <div class="text-sm text-gray-600">総返済額</div>
+                                <div class="text-xl font-bold" id="loanSummaryTotal">-</div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <div class="text-sm text-gray-600">利息総額</div>
+                                <div class="text-xl font-bold text-red-600" id="loanSummaryInterest">-</div>
+                            </div>
+                        </div>
+
+                        <!-- 返済推移グラフ -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">元金残高の推移</h4>
+                                <div style="height: 300px;">
+                                    <canvas id="loanBalanceChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl">
+                                <h4 class="font-semibold mb-3 text-gray-700">返済額の内訳推移</h4>
+                                <div style="height: 300px;">
+                                    <canvas id="loanPaymentBreakdownChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm">© 2024 マンション購入シミュレーター | 資産形成をサポート</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/calculator.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/excel-export.js"></script>
+    <script src="js/ui-v3.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
